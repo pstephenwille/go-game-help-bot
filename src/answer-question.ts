@@ -12,8 +12,13 @@ export interface ModelReply {
     Partial<Pick<Anthropic.Usage, "cache_creation_input_tokens" | "cache_read_input_tokens">>;
 }
 
+/** The API takes a request without instructions, but Help must never send one. */
+export interface HelpRequest extends Anthropic.MessageCreateParamsNonStreaming {
+  system: string;
+}
+
 export interface HelpModel {
-  create(request: Anthropic.MessageCreateParamsNonStreaming): Promise<ModelReply>;
+  create(request: HelpRequest): Promise<ModelReply>;
 }
 
 export interface HelpAnswer {

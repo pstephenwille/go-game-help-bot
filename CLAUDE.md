@@ -25,7 +25,8 @@ built with SST, Hono and Claude Haiku 5.5 on the Claude API.
 - Deploy: merging to `main` deploys the shared `dev` stage, then runs `pnpm test:deployed` against it. It asks the live endpoint one real question.
 - Answer checks: `pnpm test:answers` asks the real model every trial question and checks what each answer must and must not say. Each run costs a few
   cents. Set `ANSWERS_FILE` to a path to record every answer for review. `test-answers/graded-answers.json` holds Haiku 5.5's answers as the user
-  graded them (right, partly right or wrong), the set the judge is calibrated against in slice 5.
+  graded them (right, partly right or wrong), the set the judge is calibrated against in slice 5. Run them before pushing a change to
+  `HELP_INSTRUCTIONS` or `CHECK_INSTRUCTIONS`: nothing in CI judges that text, and `mutation-testing.json` excuses it from the mutation check.
 
 ## Domain
 
