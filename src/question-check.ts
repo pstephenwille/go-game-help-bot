@@ -10,6 +10,7 @@ const CODE_FENCE = /```/;
 const MARKUP_TAG = /<\/?[a-z][\w-]*(\s[^>]*)?>/i;
 const CODE_LINE_ENDING = /[;{}]\s*$/gm;
 const MOST_CODE_LINES_IN_A_QUESTION = 1;
+const LONGEST_QUESTION = 5000;
 
 export function normalizedQuestion(question: string): string {
   return question.normalize("NFC");
@@ -27,5 +28,6 @@ function holdsHiddenOrEncodedText(question: string): boolean {
 export function findQuestionProblem(question: string): QuestionProblem | undefined {
   if (LETTER_OUTSIDE_LATIN.test(question)) return "not-in-english";
   if (holdsHiddenOrEncodedText(question) || holdsCode(question)) return "not-plain-text";
+  if (question.length > LONGEST_QUESTION) return "not-plain-text";
   return undefined;
 }
