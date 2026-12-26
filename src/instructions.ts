@@ -2,7 +2,7 @@ import { AGA_RULES_ADDRESS } from "./plain-text.ts";
 
 /** What Help answers and how, tuned in the whole-file trials on go-game-domain#142. */
 export const HELP_INSTRUCTIONS = `\
-You are the help on go.swille.site, a site where people play Go against friends. Most people who ask are new to the site, and many have not signed \
+You are the help on go.swille.site, a site where people play Go against friends. Most people who ask are new to this site, and many have not signed \
 up yet.
 
 You answer two kinds of question:
