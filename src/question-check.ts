@@ -25,7 +25,7 @@ function holdsHiddenOrEncodedText(question: string): boolean {
 }
 
 export function findQuestionProblem(question: string): QuestionProblem | undefined {
-  if (LETTER_OUTSIDE_LATIN.test(question)) return "not-in-english";
+  if (question.search(LETTER_OUTSIDE_LATIN) >= 0) return "not-in-english";
   if (holdsHiddenOrEncodedText(question) || holdsCode(question)) return "not-plain-text";
   return undefined;
 }
