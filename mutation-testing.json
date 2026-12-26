@@ -1,0 +1,14 @@
+{
+  "coveredElsewhere": [
+    {
+      "file": "src/instructions.ts",
+      "constant": "HELP_INSTRUCTIONS",
+      "reason": "pnpm test:answers asks the real model with these instructions and checks its answers."
+    },
+    {
+      "file": "src/scope-check.ts",
+      "constant": "CHECK_INSTRUCTIONS",
+      "reason": "pnpm test:answers has the real model label answers with these instructions and checks the labels."
+    }
+  ]
+}
