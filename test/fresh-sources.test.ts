@@ -3,6 +3,7 @@ import { freshSources } from "../src/fresh-sources.ts";
 import type { SourceBucket } from "../src/site-tests-bucket.ts";
 
 const TEN_MINUTES = 10 * 60 * 1000;
+const FIRST_QUESTION_AT = Date.parse("2026-12-27T09:00:00Z");
 const glossary = { path: "contexts/gameplay/GLOSSARY.md", text: "**Pass**:\nA Move that places no Stone." };
 
 interface ChangingBucket extends SourceBucket {
@@ -27,7 +28,7 @@ function siteBucket(): ChangingBucket {
 
 describe("The sources Help answers from", () => {
   test("are the glossaries and then the text about the site, each titled with its path", async () => {
-    const sources = freshSources(siteBucket(), "sources", [glossary], () => 0);
+    const sources = freshSources(siteBucket(), "sources", [glossary], () => FIRST_QUESTION_AT);
 
     expect(await sources()).toMatchObject([
       { title: "contexts/gameplay/GLOSSARY.md", source: { content: [{ text: glossary.text }] } },
@@ -38,11 +39,11 @@ describe("The sources Help answers from", () => {
   describe("after the site's text changes", () => {
     async function sourcesAfter(milliseconds: number) {
       const bucket = siteBucket();
-      let now = 0;
+      let now = FIRST_QUESTION_AT;
       const sources = freshSources(bucket, "sources", [], () => now);
       await sources();
       bucket.landingText = "A visitor sees a lesson.";
-      now = milliseconds;
+      now = FIRST_QUESTION_AT + milliseconds;
       return sources();
     }
 
@@ -57,7 +58,7 @@ describe("The sources Help answers from", () => {
 
   test("are read again for the next question when they couldn't be read", async () => {
     const bucket = siteBucket();
-    const sources = freshSources(bucket, "sources", [], () => 0);
+    const sources = freshSources(bucket, "sources", [], () => FIRST_QUESTION_AT);
     bucket.isDown = true;
     await expect(sources()).rejects.toThrow("The bucket is down");
 
