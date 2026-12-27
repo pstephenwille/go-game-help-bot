@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { readSiteTestsFromBucket, type SourceBucket } from "../src/site-tests-bucket.ts";
+import { readSiteTestsFromBucket, readSiteText, type SourceBucket } from "../src/site-tests-bucket.ts";
 
 function bucketHolding(objects: Record<string, string>): SourceBucket {
   return {
@@ -57,5 +57,38 @@ describe("The site's tests, as go-game-fe's deploy uploaded them to Help's bucke
     const reading = readSiteTestsFromBucket(bucketHolding({}), "go-game-help-bot-sources");
 
     await expect(reading).rejects.toThrow("go-game-help-bot-sources has no site tests under site-tests/: deploy go-game-fe to upload them");
+  });
+});
+
+describe("What Help reads about the site", () => {
+  const landingTest = 'test("a visitor sees an empty Board", async () => {});';
+
+  test("is the finished text that go-game-fe wrote, unchanged and named after the test it came from", async () => {
+    const bucket = bucketHolding({
+      "site-tests/test/landing.test.tsx.txt": "A visitor sees an empty Board.",
+      "site-tests/e2e/two-players.spec.ts.txt": "Two Players play a Game.",
+    });
+
+    expect(await readSiteText(bucket, "go-game-help-bot-sources")).toEqual([
+      { path: "e2e/two-players.spec.ts", text: "Two Players play a Game." },
+      { path: "test/landing.test.tsx", text: "A visitor sees an empty Board." },
+    ]);
+  });
+
+  test("is only the finished text while go-game-fe's test files are still there too", async () => {
+    const bucket = bucketHolding({
+      "site-tests/test/landing.test.tsx": landingTest,
+      "site-tests/test/landing.test.tsx.txt": "The finished text.",
+    });
+
+    expect(await readSiteText(bucket, "go-game-help-bot-sources")).toEqual([{ path: "test/landing.test.tsx", text: "The finished text." }]);
+  });
+
+  test("is converted from go-game-fe's test files until it has uploaded finished text", async () => {
+    const bucket = bucketHolding({ "site-tests/test/landing.test.tsx": landingTest });
+
+    expect(await readSiteText(bucket, "go-game-help-bot-sources")).toEqual([
+      { path: "test/landing.test.tsx", text: "A visitor sees an empty Board." },
+    ]);
   });
 });
