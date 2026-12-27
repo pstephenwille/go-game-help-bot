@@ -22,6 +22,7 @@ built with SST, Hono and Claude Haiku 5.5 on the Claude API.
   `mutation-testing.json` if the break makes no difference (go-game-org-ai ADR 0004).
 - Unfinished work: a skipped test, or a function marked `Unfinished: <url>`, may merge only with the full URL of an open issue in a block comment
   directly above it. To check, run `node ../go-game-org-ai/mutation-checks/src/check-unfinished-work-cli.ts`.
+- Mutation score: `mutation-score.yml` measures all of `src/` after each Deploy run and puts the score on the `mutation-score` branch (go-game-org-ai ADR 0005). Its log lists what the tests miss. Nothing waits for it. Never edit or delete that branch.
 - Deploy: merging to `main` deploys the shared `dev` stage, then runs `pnpm test:deployed` against it. It asks the live endpoint one real question.
 - Answer checks: `pnpm test:answers` asks the real model every trial question and checks what each answer must and must not say. Each run costs a few
   cents. Set `ANSWERS_FILE` to a path to record every answer for review. `test-answers/graded-answers.json` holds Haiku 5.5's answers as the user
