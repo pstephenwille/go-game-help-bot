@@ -5,8 +5,13 @@ import type { SourceBucket } from "../src/site-tests-bucket.ts";
 const TEN_MINUTES = 10 * 60 * 1000;
 const glossary = { path: "contexts/gameplay/GLOSSARY.md", text: "**Pass**:\nA Move that places no Stone." };
 
-function siteBucket() {
-  const bucket = {
+interface ChangingBucket extends SourceBucket {
+  landingText: string;
+  isDown: boolean;
+}
+
+function siteBucket(): ChangingBucket {
+  const bucket: ChangingBucket = {
     landingText: "A visitor sees an empty Board.",
     isDown: false,
     async listKeys() {
@@ -16,7 +21,7 @@ function siteBucket() {
     async read() {
       return bucket.landingText;
     },
-  } satisfies SourceBucket & { landingText: string; isDown: boolean };
+  };
   return bucket;
 }
 
