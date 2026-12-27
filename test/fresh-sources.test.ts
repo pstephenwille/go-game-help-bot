@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { freshSources } from "../src/fresh-sources.ts";
-import type { SourceBucket } from "../src/site-tests-bucket.ts";
+import type { SourceBucket } from "../src/site-text-bucket.ts";
 
 const TEN_MINUTES = 10 * 60 * 1000;
 const FIRST_QUESTION_AT = Date.parse("2026-12-27T09:00:00Z");

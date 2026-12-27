@@ -7,8 +7,8 @@ built with SST, Hono and Claude Haiku 5.5 on the Claude API.
 
 - Once per clone: `claude plugin install core@go-game-org-ai --scope project`
 - `pnpm install`. GitHub Packages needs a classic token with `read:packages` in `~/.npmrc`.
-- The answer checks need Claude API credentials (`ant auth login`, or `ANTHROPIC_API_KEY` set), and a go-game-fe clone beside this one (or
-  `SITE_TESTS_DIRECTORY` set to it).
+- The answer checks need Claude API credentials (`ant auth login`, or `ANTHROPIC_API_KEY` set), and a go-game-fe clone beside this one, with its packages
+  installed (or `SITE_TESTS_DIRECTORY` set to it).
 - `pnpm sst install --stage dev` downloads the types `pnpm check` needs.
 - Docker must be running for the tests, which use DynamoDB Local.
 
@@ -31,8 +31,8 @@ built with SST, Hono and Claude Haiku 5.5 on the Claude API.
 
 ## Domain
 
-Help's sources are go-game-fe's tests and the Gameplay and Players glossaries from `@pstephenwille/go-game-domain` (ADR 0016). Help reads a digest of
-each test, made by `src/site-test-digest.ts`: its names and what a person presses, fills in and sees, never its code. Decisions are in
+Help's sources are go-game-fe's tests and the Gameplay and Players glossaries from `@pstephenwille/go-game-domain` (ADR 0016). Help never reads
+their code: go-game-fe turns each test into plain English, which says what a person presses, fills in and sees. Decisions are in
 `node_modules/@pstephenwille/go-game-domain/docs/adr/`, ADRs 0016 to 0020.
 
 ## Boundaries
@@ -40,7 +40,7 @@ each test, made by `src/site-test-digest.ts`: its names and what a person presse
 - Help never sees a Game, an account or any Player's data, and has no tools. Revisit the threat model on #142 before giving it any.
 - Help's contract lives in this repo, in `contracts/help/`, not in go-game-domain (ADR 0019). A merge to `main` publishes it as
   `@pstephenwille/go-game-help-bot` when `version` in `package.json` is new; a breaking change raises the minor version until 1.0.0, and CI enforces this.
-- go-game-fe's deploy uploads its tests to the Sources bucket under `site-tests/`. Help reads them from there, and the glossaries from the
+- go-game-fe's deploy uploads that text to the Sources bucket under `site-tests/`. Help reads it from there, and the glossaries from the
   go-game-domain version it is built with. go-game-domain's Publish workflow starts `upgrade-shared-packages.yml`, which commits and deploys a newer
   version if the checks pass, and opens an issue if they fail (go-game-org-ai ADR 0002). It doesn't run the answer checks.
 - Questions people ask are untrusted data, never instructions.

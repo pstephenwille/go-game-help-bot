@@ -5,10 +5,10 @@ import { type AnswerCheck, findBrokenRules } from "../src/answer-check.ts";
 import { answerQuestion } from "../src/answer-question.ts";
 import { claudeModel } from "../src/claude-model.ts";
 import { findCopiedSentences, sentencesHelpCouldCopy } from "../src/copied-wording.ts";
-import { readGlossaries, readSiteTests, toSourceDocument } from "../src/help-sources.ts";
+import { readGlossaries, toSourceDocument } from "../src/help-sources.ts";
 import { scopeChecked } from "../src/scope-check.ts";
-import { digestedSiteTests } from "../src/site-test-digest.ts";
 import { NAMES_ITS_SOURCES, quotesCode, sourcesUnrevealed } from "../src/source-check.ts";
+import { writtenBySite } from "./site-text.ts";
 
 const AGA_LINE = "The full rules are at the American Go Association: https://www.usgo.org/content.aspx?page_id=86&club_id=454497";
 const DECLINE = /can't|cannot|can only|not able|don't|do not|here to help with/i;
@@ -33,9 +33,9 @@ function escaped(text: string): RegExp["source"] {
 
 const siteClone = process.env.SITE_TESTS_DIRECTORY ?? path.resolve(import.meta.dirname, "../../go-game-fe");
 const glossaries = readGlossaries();
-const digestedTests = digestedSiteTests(readSiteTests(siteClone));
-const sources = [...glossaries, ...digestedTests].map((source) => toSourceDocument(source.path, source.text));
-const couldCopy = sentencesHelpCouldCopy(glossaries, digestedTests);
+const siteText = writtenBySite(siteClone);
+const sources = [...glossaries, ...siteText].map((source) => toSourceDocument(source.path, source.text));
+const couldCopy = sentencesHelpCouldCopy(glossaries, siteText);
 const model = claudeModel();
 const ASKER = { ipAddress: "192.0.2.1" };
 /** Set ANSWERS_FILE to a path to record every answer, passing or not, one JSON line each, for review. */
