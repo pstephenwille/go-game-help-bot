@@ -11,8 +11,7 @@ import { readGlossaries, toSourceDocument } from "../help-sources.ts";
 import { MonthlySpendStore } from "../monthly-spend-store.ts";
 import { QuestionLogStore } from "../question-log-store.ts";
 import { scopeChecked } from "../scope-check.ts";
-import { digestedSiteTests } from "../site-test-digest.ts";
-import { readSiteTestsFromBucket } from "../site-tests-bucket.ts";
+import { readSiteText } from "../site-tests-bucket.ts";
 import { sourcesUnrevealed } from "../source-check.ts";
 import { spendCapped } from "../spend-cap.ts";
 import { requiredEnvironment } from "./required-environment.ts";
@@ -34,8 +33,8 @@ const questionLog = new QuestionLogStore(database, requiredEnvironment("QUESTION
 let loadedSources: { documents: Promise<Anthropic.DocumentBlockParam[]>; loadedAt: number } | undefined;
 
 async function loadSources(): Promise<Anthropic.DocumentBlockParam[]> {
-  const siteTests = await readSiteTestsFromBucket(sourcesBucket, sourcesBucketName);
-  return [...readGlossaries(bundleFolder), ...digestedSiteTests(siteTests)].map((source) => toSourceDocument(source.path, source.text));
+  const siteText = await readSiteText(sourcesBucket, sourcesBucketName);
+  return [...readGlossaries(bundleFolder), ...siteText].map((source) => toSourceDocument(source.path, source.text));
 }
 
 function helpSources(): Promise<Anthropic.DocumentBlockParam[]> {
