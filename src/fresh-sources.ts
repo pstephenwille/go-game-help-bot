@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { type SourceFile, toSourceDocument } from "./help-sources.ts";
-import { readSiteText, type SourceBucket } from "./site-tests-bucket.ts";
+import { readSiteText, type SourceBucket } from "./site-text-bucket.ts";
 
 /** A warm container rereads the sources this often, so a go-game-fe deploy reaches Help within minutes. */
 const FRESH_FOR_MILLISECONDS = 10 * 60 * 1000;

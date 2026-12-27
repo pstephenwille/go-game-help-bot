@@ -1,5 +1,5 @@
 import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
-import type { SourceBucket } from "../site-tests-bucket.ts";
+import type { SourceBucket } from "../site-text-bucket.ts";
 
 export function s3SourceBucket(bucketName: string): SourceBucket {
   const s3 = new S3Client();
