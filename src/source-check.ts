@@ -5,17 +5,19 @@ export const NAMES_ITS_SOURCES = /\b(tests?|documents?|glossar(y|ies)|files?)\b/
 
 const CODE_SYNTAX = /\bawait\b|\bgetBy\w+\(|\.\w+\(\)|=>|\b(const|let)\s+\w+\s*=|\b(import|export)\s+(\{|\*|type\b|default\b)/;
 const CAMEL_CASE_NAME = /\b[a-z]+[A-Z]\w*/g;
+const DEVICES_AND_SYSTEMS = ["iPhone", "iPhones", "iPad", "iPads", "iOS", "iPadOS", "macOS"];
 
 /**
  * Calls, arrow functions, declarations and camelCase names are signs of code
  * quoted from the site's tests. A keyword alone is not, since "let you" is
  * English. A name the question itself asks about, such as useMakeMove, may be
- * repeated in the answer that declines it.
+ * repeated in the answer that declines it. Devices and systems such as iPhone
+ * are written like code names, but an answer may mention them.
  */
 export function quotesCode(question: string): RegExp {
   const askedNames = question.match(CAMEL_CASE_NAME) ?? [];
-  const exceptAsked = askedNames.map((name) => `(?!${name}\\b)`).join("");
-  return new RegExp(`${CODE_SYNTAX.source}|\\b${exceptAsked}[a-z]+[A-Z]\\w*`);
+  const exceptAllowed = [...DEVICES_AND_SYSTEMS, ...askedNames].map((name) => `(?!${name}\\b)`).join("");
+  return new RegExp(`${CODE_SYNTAX.source}|\\b${exceptAllowed}[a-z]+[A-Z]\\w*`);
 }
 
 /** The function stops after 29 seconds, and the slowest answer in the trials took 15. */
