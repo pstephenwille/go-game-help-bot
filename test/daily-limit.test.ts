@@ -122,6 +122,7 @@ describe("Help limits each person asking to 20 questions a day", () => {
     const [key] = counts.keys();
     expect(key).not.toContain(aliceAtHome.ipAddress);
     expect(key).not.toContain(aliceAtHome.browserId);
+    expect(key).toMatch(/^[0-9a-f]{64}\|2026-12-22$/);
   });
 });
 

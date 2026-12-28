@@ -1,4 +1,4 @@
-import type { SourceFile } from "./help-sources.ts";
+import type { SourceFile } from "../src/help-sources.ts";
 
 const GLOSSARY_DEFINITION = /^\*\*.+\*\*:\n(.+)$/gm;
 const SENTENCE_BREAK = /(?<=\.)\s+/;

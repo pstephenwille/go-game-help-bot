@@ -3,19 +3,25 @@ import { CreateTableCommand, DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { beforeEach, describe, expect, inject, test } from "vitest";
 import { MonthlySpendStore } from "../src/monthly-spend-store.ts";
+import { answerFromOutdatedCopy } from "./support/outdated-copy.ts";
 
-const database = DynamoDBDocumentClient.from(
-  new DynamoDBClient({
-    endpoint: inject("dynamoDbEndpoint"),
-    region: "us-east-1",
-    credentials: { accessKeyId: "local", secretAccessKey: "local" },
-  }),
-);
+function connect() {
+  return DynamoDBDocumentClient.from(
+    new DynamoDBClient({
+      endpoint: inject("dynamoDbEndpoint"),
+      region: "us-east-1",
+      credentials: { accessKeyId: "local", secretAccessKey: "local" },
+    }),
+  );
+}
 
+const database = connect();
+
+let tableName: string;
 let store: MonthlySpendStore;
 
 beforeEach(async () => {
-  const tableName = `test-${randomUUID()}`;
+  tableName = `test-${randomUUID()}`;
   await database.send(
     new CreateTableCommand({
       TableName: tableName,
@@ -44,6 +50,14 @@ describe("Help's spending, kept by month", () => {
     await store.add("2027-01", 7_500);
 
     expect(await store.totalFor("2026-12")).toBe(72_500);
+  });
+
+  test("includes the cost just added, even while a copy of the database lacks it", async () => {
+    const laggingDatabase = connect();
+    answerFromOutdatedCopy(laggingDatabase);
+    await store.add("2026-12", 72_500);
+
+    expect(await new MonthlySpendStore(laggingDatabase, tableName).totalFor("2026-12")).toBe(72_500);
   });
 
   test("counts answers added at the same moment, losing none", async () => {

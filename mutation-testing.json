@@ -1,4 +1,60 @@
 {
+  "exceptions": [
+    {
+      "file": "src/answer-question.ts",
+      "line": "const textBlocks = reply.content.filter((block): block is Anthropic.TextBlock => block.type === \"text\");",
+      "mutation": "replace reply.content.filter((block): block is Anthropic.TextBlock => block.type === \"text\") with reply.content",
+      "reason": "Only a text block has text, so any other block adds nothing to the answer."
+    },
+    {
+      "file": "src/answer-question.ts",
+      "line": "const textBlocks = reply.content.filter((block): block is Anthropic.TextBlock => block.type === \"text\");",
+      "mutation": "replace block.type === \"text\" with true",
+      "reason": "Only a text block has text, so any other block adds nothing to the answer."
+    },
+    {
+      "file": "src/app.ts",
+      "line": "const body = await context.req.json().catch(() => null);",
+      "mutation": "replace () => null with () => undefined",
+      "reason": "A body that can't be read is refused as a missing question either way."
+    },
+    {
+      "file": "src/app.ts",
+      "line": "if (browserId) asker.browserId = browserId;",
+      "mutation": "replace browserId with true",
+      "reason": "A browser id that is undefined counts the same as none."
+    },
+    {
+      "file": "src/app.ts",
+      "line": "const earlier = readEarlierAnswers((body as { earlierAnswers?: unknown } | null)?.earlierAnswers, signingKey);",
+      "mutation": "replace (body as { earlierAnswers?: unknown } | null)?.earlierAnswers with (body as { earlierAnswers?: unknown; } | null).earlierAnswers",
+      "reason": "A request without a body was already refused, because it has no question."
+    },
+    {
+      "file": "src/daily-limit.ts",
+      "line": "function digestOf({ ipAddress, browserId = \"\" }: Asker): string {",
+      "mutation": "replace \"\" with \"Stryker was here!\"",
+      "reason": "Everyone without a browser id still shares the same text in its place."
+    },
+    {
+      "file": "src/scope-check.ts",
+      "line": "const text = reply.content.flatMap((block) => (block.type === \"text\" ? [block.text] : [])).join(\"\");",
+      "mutation": "replace block.type === \"text\" with true",
+      "reason": "Only a text block has text, so any other block adds nothing to the labels."
+    },
+    {
+      "file": "src/scope-check.ts",
+      "line": "if (typeof tokens === \"number\") total[kind] = (total[kind] ?? 0) + tokens;",
+      "mutation": "replace typeof tokens === \"number\" with true",
+      "reason": "Only the token counts are read from the total, and those are numbers or null, which adds nothing."
+    },
+    {
+      "file": "src/source-check.ts",
+      "line": "const askedNames = question.match(CAMEL_CASE_NAME) ?? [];",
+      "mutation": "replace [] with [\"Stryker was here\"]",
+      "reason": "No code name in an answer starts with those words, so nothing more is allowed."
+    }
+  ],
   "coveredElsewhere": [
     {
       "file": "src/instructions.ts",

@@ -8,6 +8,9 @@ describe("A question in plain English", () => {
     "How do I play on a 9×9 board? 🙂",
     "My friend's name is José; can he play?",
     "Line one\nand line two",
+    "I passed; my friend passed; who won?",
+    "Black passes;\nwhat happens then?",
+    "Why does the link to my Game have %20 in it?",
   ])("is taken: %s", (question) => {
     expect(findQuestionProblem(question)).toBeUndefined();
   });
@@ -43,6 +46,9 @@ describe("A question with code pasted into it", () => {
   test.each([
     ["a fenced code block", "Why does this fail?\n```\nconst x = 1\n```"],
     ["an HTML tag", "What does <script>alert(1)</script> do?"],
+    ["an opening HTML tag on its own", "What does <script> do?"],
+    ["an HTML tag with attributes", 'What does <a href="https://example.com"> do?'],
+    ["lines of code that end in spaces", "Why?\nconst move = 1;  \nconst turn = 2;  \nThanks"],
     ["lines of code", "Why?\nconst move = board.place(3, 4);\nif (move) { pass(); }"],
   ])("is refused when it holds %s", (_code, question) => {
     expect(findQuestionProblem(question)).toBe("not-plain-text");
