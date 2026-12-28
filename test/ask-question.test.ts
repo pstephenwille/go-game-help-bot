@@ -14,6 +14,10 @@ const BROWSER_ID = "4f1c2e1a-0000-4000-8000-000000000001";
 
 const SIGNING_KEY = "k".repeat(44);
 
+const LONGEST_QUESTION = 500;
+const LONGEST_EARLIER_ANSWER = 8000;
+const MOST_EARLIER_ANSWERS = 5;
+
 function questionLogKeeping() {
   const kept: LoggedQuestion[] = [];
   const log: QuestionLog = {
@@ -119,6 +123,7 @@ describe("A visitor asks Help a question", () => {
   describe("a question Help can't take", () => {
     test.each([
       ["missing", {}],
+      ["missing because nothing was sent", null],
       ["empty", { question: "" }],
       ["longer than 500 characters", { question: "a".repeat(501) }],
       ["not text", { question: 42 }],
@@ -131,6 +136,36 @@ describe("A visitor asks Help a question", () => {
       expect(((await response.json()) as { code: string }).code).toBe("invalid-question");
       expect(asked).toEqual([]);
     });
+  });
+});
+
+describe("A question at the 500-character limit", () => {
+  test("is answered", async () => {
+    const { app } = helpAnswering("Komi is 7.5 Points for White.");
+
+    const response = await askQuestion(app, { question: "How does komi work?".padEnd(LONGEST_QUESTION, " Please explain.") });
+
+    expect(response.status).toBe(200);
+  });
+});
+
+describe("When Help fails for a reason it doesn't expect", () => {
+  test("the visitor gets no answer that tells them what went wrong inside", async () => {
+    const { log } = questionLogKeeping();
+    const internalError = new Error("The table go-game-dev-spend was not found");
+    const app = createApp(
+      {
+        async ask() {
+          throw internalError;
+        },
+      },
+      SIGNING_KEY,
+      log,
+    );
+
+    const asking = askQuestion(app, { question: "What is komi?" });
+
+    await expect(asking).rejects.toBe(internalError);
   });
 });
 
@@ -182,15 +217,19 @@ describe("A question Help takes", () => {
   });
 });
 
+function signed(exchange: Exchange) {
+  return {
+    ...exchange,
+    signature: signAnswer(SIGNING_KEY, exchange.question, exchange.answer),
+  };
+}
+
 describe("A follow-up question", () => {
   const first = {
     question: "How do I challenge a friend?",
     answer: "Press Challenge a friend.",
   };
-  const signedFirst = {
-    ...first,
-    signature: signAnswer(SIGNING_KEY, first.question, first.answer),
-  };
+  const signedFirst = signed(first);
 
   test("gets an answer signed by Help, so it can come back as an earlier answer", async () => {
     const { app } = helpAnswering("Press Menu, then Your Games.");
@@ -233,8 +272,30 @@ describe("A follow-up question", () => {
   });
 
   test.each([
-    ["more than 5 earlier answers", Array.from({ length: 6 }, () => signedFirst)],
+    ["5 earlier answers", Array.from({ length: MOST_EARLIER_ANSWERS }, () => first)],
+    ["an earlier question of 500 characters", [{ ...first, question: "a".repeat(LONGEST_QUESTION) }]],
+    ["an earlier answer of 8,000 characters", [{ ...first, answer: "a".repeat(LONGEST_EARLIER_ANSWER) }]],
+  ])("reaches Help when it brings %s, the most it may", async (_situation, earlier) => {
+    const { app, earlierSent } = helpAnswering("Press Menu, then Your Games.");
+
+    await askQuestion(app, {
+      question: "Where is that on my phone?",
+      earlierAnswers: earlier.map(signed),
+    });
+
+    expect(earlierSent).toEqual([earlier]);
+  });
+
+  test.each([
+    ["more than 5 earlier answers", Array.from({ length: MOST_EARLIER_ANSWERS + 1 }, () => signedFirst)],
     ["an earlier answer without its signature", [first]],
+    ["one malformed earlier answer among good ones", [signedFirst, first]],
+    ["an earlier question longer than 500 characters", [signed({ ...first, question: "a".repeat(LONGEST_QUESTION + 1) })]],
+    ["an earlier answer longer than 8,000 characters", [signed({ ...first, answer: "a".repeat(LONGEST_EARLIER_ANSWER + 1) })]],
+    ["an empty earlier question", [signed({ ...first, question: "" })]],
+    ["an empty earlier answer", [signed({ ...first, answer: "" })]],
+    ["an earlier question that isn't text", [{ ...signedFirst, question: 42 }]],
+    ["an earlier question that is a list", [{ ...signedFirst, question: ["How do I challenge a friend?"] }]],
     ["earlier answers that aren't a list", signedFirst],
   ])("is refused when it brings %s, without asking the model", async (_situation, earlierAnswers) => {
     const { app, asked } = helpAnswering("unused");

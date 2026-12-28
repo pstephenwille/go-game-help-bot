@@ -5,6 +5,7 @@ import { type DailyQuestions, dailyLimited } from "../src/daily-limit.ts";
 import { HelpProblem } from "../src/help-problem.ts";
 
 const DAILY_LIMIT = 20;
+const ONE_HOUR_IN_MILLISECONDS = 60 * 60 * 1000;
 const DECEMBER_22 = new Date("2026-12-22T10:00:00Z");
 const aliceAtHome: Asker = {
   ipAddress: "203.0.113.7",
@@ -70,6 +71,22 @@ describe("Help limits each person asking to 20 questions a day", () => {
 
     await expect(asking).rejects.toEqual(new HelpProblem("daily-limit-reached"));
     expect(asked).toHaveLength(DAILY_LIMIT);
+  });
+
+  test("counts questions asked at different times of the same day together", async () => {
+    const { questions } = questionsCounted();
+    const { help } = helpAnswering();
+    let now = new Date("2026-12-22T00:00:00.000Z");
+    const limited = dailyLimited(help, questions, () => now);
+    await askTimes(DAILY_LIMIT, () => {
+      now = new Date(now.getTime() + ONE_HOUR_IN_MILLISECONDS);
+      return limited.ask("What is Komi?", aliceAtHome);
+    });
+
+    now = new Date("2026-12-22T23:59:59.999Z");
+    const asking = limited.ask("What is Komi?", aliceAtHome);
+
+    await expect(asking).rejects.toEqual(new HelpProblem("daily-limit-reached"));
   });
 
   test("counts someone else in another browser behind the same IP address apart", async () => {
