@@ -29,6 +29,10 @@ describe("What an answer costs", () => {
     expect(costInMicrodollars(usage)).toBe(500 + 6_000 + 750);
   });
 
+  test("charges the ordinary prices for a prompt of exactly 100,000 tokens", () => {
+    expect(costInMicrodollars({ input_tokens: 100_000, output_tokens: 0 })).toBe(10_000);
+  });
+
   test("counts newly cached tokens toward the 100,000 that make a prompt long", () => {
     const usage = {
       input_tokens: 1_000,

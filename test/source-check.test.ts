@@ -36,6 +36,9 @@ describe("An answer is checked for naming or quoting where Help's knowledge come
     "The documents don't cover that.",
     "The glossary says komi is 7.5.",
     "The closest rule the glossaries define is Situational Superko.",
+    "One test shows these steps.",
+    "The document about signing in says so.",
+    "The file for the Game page lists the steps.",
   ])("an answer naming its sources is asked again: %s", async (named) => {
     const { help } = helpAnsweringInTurn(named, PLAIN);
 
@@ -49,6 +52,10 @@ describe("An answer is checked for naming or quoting where Help's knowledge come
     "Choose 9×9 or 13×13 instead of the default. pendingBody The default is 19×19.",
     "The size comes from let boardSize = 9; on the Challenge page.",
     'It uses import { point } from "./support/board.ts"; to find Points.',
+    "It uses import  { point } to find Points.",
+    "The size comes from let size = 9; on the Challenge page.",
+    "The size comes from let  size=9; on the Challenge page.",
+    "Then page.reload() shows the Game again.",
   ])("an answer quoting the site's code is asked again: %s", async (quoting) => {
     const { help } = helpAnsweringInTurn(quoting, PLAIN);
 
@@ -77,6 +84,32 @@ describe("An answer is checked for naming or quoting where Help's knowledge come
 
     expect(answer.text).toBe(decline);
     expect(asked).toHaveLength(1);
+  });
+
+  test("a name that starts with one small letter, such as iOS, may be repeated from the question too", async () => {
+    const naming = "Yes, the site works on iOS.";
+    const { help, asked } = helpAnsweringInTurn(naming, PLAIN);
+
+    const answer = await sourcesUnrevealed(help).ask("Can I play on iOS?", ASKER);
+
+    expect(answer.text).toBe(naming);
+    expect(asked).toHaveLength(1);
+  });
+
+  test("an answer that quotes a call is asked again, even when the question names that function", async () => {
+    const { help } = helpAnsweringInTurn('It is getByRole("button").', PLAIN);
+
+    const answer = await sourcesUnrevealed(help).ask("What does getByRole find?", ASKER);
+
+    expect(answer.text).toBe(PLAIN);
+  });
+
+  test("an answer that adds a code name to the two in the question is asked again", async () => {
+    const { help } = helpAnsweringInTurn("Both useGame and useMakeMove read pendingBody first.", PLAIN);
+
+    const answer = await sourcesUnrevealed(help).ask("How do useGame and useMakeMove work?", ASKER);
+
+    expect(answer.text).toBe(PLAIN);
   });
 
   test("the answer asked again costs both asks", async () => {

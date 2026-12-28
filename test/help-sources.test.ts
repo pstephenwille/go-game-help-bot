@@ -10,6 +10,7 @@ describe("A source file given to the model", () => {
   test("becomes one document, titled with its path", () => {
     const document = toSourceDocument("GLOSSARY.md", glossaryEntries.join("\n\n"));
 
+    expect(document.type).toBe("document");
     expect(document.title).toBe("GLOSSARY.md");
   });
 
@@ -25,6 +26,20 @@ describe("A source file given to the model", () => {
     expect(document.source).toEqual({
       type: "content",
       content: glossaryEntries.map((entry) => ({ type: "text", text: entry })),
+    });
+  });
+});
+
+describe("A source file with stray spaces", () => {
+  test("is split where a line holds only spaces, and its passages lose the spaces around them", () => {
+    const document = toSourceDocument("GLOSSARY.md", "  **Komi**: 7.5  \n   \n**Pass**: no Stone\n");
+
+    expect(document.source).toEqual({
+      type: "content",
+      content: [
+        { type: "text", text: "**Komi**: 7.5" },
+        { type: "text", text: "**Pass**: no Stone" },
+      ],
     });
   });
 });

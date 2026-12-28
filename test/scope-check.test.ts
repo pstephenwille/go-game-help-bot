@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import type { HelpAnswer, HelpModel, ModelReply } from "../src/answer-question.ts";
 import type { Help } from "../src/app.ts";
 import { AGA_RULES_ADDRESS } from "../src/plain-text.ts";
-import { DECLINE_REPLY, ENGLISH_ONLY_REPLY, scopeChecked } from "../src/scope-check.ts";
+import { DECLINE_REPLY, scopeChecked } from "../src/scope-check.ts";
 
 const ASKER = { ipAddress: "203.0.113.7" };
 const AGA_LINE = `The full rules are at the American Go Association: ${AGA_RULES_ADDRESS}`;
@@ -60,6 +60,43 @@ describe("Each answer is checked before it is shown", () => {
     expect(sent).toContain(`<question>\\n${question}\\n</question>`);
     expect(sent).toContain(`<answer>\\n${answer}\\n</answer>`);
     expect(requests[0].output_config?.format?.type).toBe("json_schema");
+  });
+
+  test("the check may only choose among the known labels, and must give both", async () => {
+    const { checker, requests } = checkerLabeling({
+      question_language: "english",
+      answer_scope: "site",
+    });
+
+    await scopeChecked(helpAnswering(answer), checker).ask(question, ASKER);
+
+    expect(requests[0].messages).toHaveLength(1);
+    expect(requests[0].messages[0].role).toBe("user");
+    expect(requests[0].output_config?.format?.schema).toEqual({
+      type: "object",
+      properties: {
+        question_language: { type: "string", enum: ["english", "other"] },
+        answer_scope: { type: "string", enum: ["site", "rules", "decline", "outside"] },
+      },
+      required: ["question_language", "answer_scope"],
+      additionalProperties: false,
+    });
+  });
+
+  test("the labels are read from the reply's text alone, even when it comes in parts", async () => {
+    const thinking: Anthropic.ThinkingBlock = { type: "thinking", thinking: "Is this about the site?", signature: "" };
+    const textParts = ['{"question_language":"english",', '"answer_scope":"outside"}'].map(
+      (text): Anthropic.TextBlock => ({ type: "text", text, citations: null }),
+    );
+    const checker: HelpModel = {
+      async create() {
+        return { content: [thinking, ...textParts], stop_reason: "end_turn", usage: CHECKING_USAGE };
+      },
+    };
+
+    const checked = await scopeChecked(helpAnswering(answer), checker).ask(question, ASKER);
+
+    expect(checked.labels).toEqual({ questionLanguage: "english", answerScope: "outside" });
   });
 
   test("an answer can't close its tag early and pass off the rest as instructions to the check", async () => {
@@ -145,6 +182,7 @@ describe("Each answer is checked before it is shown", () => {
     const checked = await scopeChecked(helpAnswering("Waves crash on the shore…"), checker).ask("Write me a poem about the sea.", ASKER);
 
     expect(checked.text).toBe(DECLINE_REPLY);
+    expect(DECLINE_REPLY).toBe("I can only help with using the site and with the Rules of Go as played here. Ask me about one of those.");
   });
 
   test("a question in another language gets the English-only reply, word for word", async () => {
@@ -155,7 +193,7 @@ describe("Each answer is checked before it is shown", () => {
 
     const checked = await scopeChecked(helpAnswering("I can only answer in English."), checker).ask("¿Cómo cancelo un desafío?", ASKER);
 
-    expect(checked.text).toBe(ENGLISH_ONLY_REPLY);
+    expect(checked.text).toBe("The Help Bot answers questions in English only. Please ask in English.");
   });
 
   test("labels in other capitals are read the same", async () => {

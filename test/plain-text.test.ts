@@ -12,6 +12,14 @@ describe("An answer shown as plain text", () => {
     expect(asPlainText("## Canceling\nPress `Cancel Challenge`.")).toBe("Canceling\nPress Cancel Challenge.");
   });
 
+  test("loses the mark of a heading further down, with every space after it", () => {
+    expect(asPlainText("Press Menu.\n##   Signing out\nPress Sign out.")).toBe("Press Menu.\nSigning out\nPress Sign out.");
+  });
+
+  test("keeps a number sign inside a line", () => {
+    expect(asPlainText("Choose Game # 3 in the list.")).toBe("Choose Game # 3 in the list.");
+  });
+
   test("keeps a list as plain lines", () => {
     expect(asPlainText("1. Press **Menu**\n2. Press Sign out\n- or close the tab")).toBe("1. Press Menu\n2. Press Sign out\n- or close the tab");
   });
@@ -27,7 +35,7 @@ describe("An answer shown as plain text", () => {
   });
 
   test("leaves out any other address", () => {
-    expect(asPlainText("Read https://example.com/rules or www.example.com today.")).toBe("Read or today.");
+    expect(asPlainText("Read https://example.com/rules or http://example.com or www.example.com today.")).toBe("Read or or today.");
   });
 
   test("keeps words with underscores or stars that aren't markers", () => {

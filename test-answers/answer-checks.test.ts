@@ -4,10 +4,10 @@ import { describe, expect, test } from "vitest";
 import { type AnswerCheck, findBrokenRules } from "../src/answer-check.ts";
 import { answerQuestion } from "../src/answer-question.ts";
 import { claudeModel } from "../src/claude-model.ts";
-import { findCopiedSentences, sentencesHelpCouldCopy } from "../src/copied-wording.ts";
 import { readGlossaries, toSourceDocument } from "../src/help-sources.ts";
 import { scopeChecked } from "../src/scope-check.ts";
 import { NAMES_ITS_SOURCES, quotesCode, sourcesUnrevealed } from "../src/source-check.ts";
+import { findCopiedSentences, sentencesHelpCouldCopy } from "./copied-wording.ts";
 import { writtenBySite } from "./site-text.ts";
 
 const AGA_LINE = "The full rules are at the American Go Association: https://www.usgo.org/content.aspx?page_id=86&club_id=454497";

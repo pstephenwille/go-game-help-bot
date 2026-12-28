@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { findCopiedSentences, sentencesHelpCouldCopy } from "../src/copied-wording.ts";
+import { findCopiedSentences, sentencesHelpCouldCopy } from "../test-answers/copied-wording.ts";
 
 const GLOSSARY = {
   path: "contexts/gameplay/GLOSSARY.md",
