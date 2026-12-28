@@ -76,6 +76,27 @@ describe("An answer is checked for naming or quoting where Help's knowledge come
     },
   );
 
+  test.each(["iPhone", "iPhones", "iPad", "iPads", "iOS", "iPadOS", "macOS"])(
+    "an answer that mentions %s is shown after one ask, since it is written like a code name but isn't one",
+    async (deviceOrSystem) => {
+      const mentioning = `Notifications work on ${deviceOrSystem} too.`;
+      const { help, asked } = helpAnsweringInTurn(mentioning, PLAIN);
+
+      const answer = await sourcesUnrevealed(help).ask(QUESTION, ASKER);
+
+      expect(answer.text).toBe(mentioning);
+      expect(asked).toHaveLength(1);
+    },
+  );
+
+  test("an answer that mentions an iPhone and also a code name is asked again", async () => {
+    const { help } = helpAnsweringInTurn("On an iPhone, pendingBody holds the size.", PLAIN);
+
+    const answer = await sourcesUnrevealed(help).ask(QUESTION, ASKER);
+
+    expect(answer.text).toBe(PLAIN);
+  });
+
   test("a decline may repeat a code name the question itself asks about", async () => {
     const decline = "I can't help with how the site's code works, such as useMakeMove.";
     const { help, asked } = helpAnsweringInTurn(decline, PLAIN);
@@ -86,11 +107,11 @@ describe("An answer is checked for naming or quoting where Help's knowledge come
     expect(asked).toHaveLength(1);
   });
 
-  test("a name that starts with one small letter, such as iOS, may be repeated from the question too", async () => {
-    const naming = "Yes, the site works on iOS.";
+  test("a name that starts with one small letter, such as eSport, may be repeated from the question too", async () => {
+    const naming = "I can't say whether Go is an eSport.";
     const { help, asked } = helpAnsweringInTurn(naming, PLAIN);
 
-    const answer = await sourcesUnrevealed(help).ask("Can I play on iOS?", ASKER);
+    const answer = await sourcesUnrevealed(help).ask("Is Go an eSport?", ASKER);
 
     expect(answer.text).toBe(naming);
     expect(asked).toHaveLength(1);
